@@ -1,0 +1,14 @@
+version: 2
+reviews:
+  auto_approvals:
+    enabled: true
+    allow_author_approval: false
+  fail_commit_status: true
+  review_progress: true
+  auto_review:
+    enabled: true
+    base_branches:
+      - main
+  path_instructions:
+    - path: "**/*"
+      instructions: "Follow AGENTS.md. Check standard terminology, concise and precise wording, script documentation against implementation, test evidence, safety and branch workflow. Identify concrete defects; do not approve unresolved findings."
