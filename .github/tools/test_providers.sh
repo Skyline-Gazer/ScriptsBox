@@ -130,6 +130,12 @@ run_case high-overhead PROVIDER=github-hosted OS=ubuntu VERSION=24.04 ARCH=amd64
 assert_exit high-overhead 2
 run_case high-delay PROVIDER=github-hosted OS=ubuntu VERSION=24.04 ARCH=amd64 SECONDS_LIMIT=30 SCRIPTSBOX_GUEST_DELAY=301
 assert_exit high-delay 2
+run_case overlong-timeout PROVIDER=github-hosted OS=ubuntu VERSION=24.04 ARCH=amd64 SECONDS_LIMIT=99999
+assert_exit overlong-timeout 2
+run_case overlong-overhead PROVIDER=github-hosted OS=ubuntu VERSION=24.04 ARCH=amd64 SECONDS_LIMIT=30 QEMU_OVERHEAD=99999
+assert_exit overlong-overhead 2
+run_case overlong-delay PROVIDER=github-hosted OS=ubuntu VERSION=24.04 ARCH=amd64 SECONDS_LIMIT=30 SCRIPTSBOX_GUEST_DELAY=99999
+assert_exit overlong-delay 2
 
 if [ "$failures" -ne 0 ]; then
   echo "INFRA_RESULT=FAIL failures=$failures"

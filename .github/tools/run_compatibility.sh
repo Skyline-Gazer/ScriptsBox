@@ -9,10 +9,12 @@ test "$(uname -m)" = "$expected_arch"
 case "$TEST" in scripts/*/tests/*.sh|.github/tools/tests/*.sh) ;; *) exit 2;; esac
 test -f "$TEST"
 case "$SECONDS_LIMIT" in ''|0?*|*[!0-9]*) exit 2;; esac
+if [ "${#SECONDS_LIMIT}" -gt 4 ]; then exit 2; fi
 if [ "$SECONDS_LIMIT" -lt 1 ] || [ "$SECONDS_LIMIT" -gt 1200 ]; then exit 2; fi
 # Boot allowance for the host-side QEMU watchdog; tests may shorten it.
 qemu_overhead=${QEMU_OVERHEAD:-420}
 case "$qemu_overhead" in ''|0?*|*[!0-9]*) exit 2;; esac
+if [ "${#qemu_overhead}" -gt 4 ]; then exit 2; fi
 if [ "$qemu_overhead" -lt 30 ] || [ "$qemu_overhead" -gt 900 ]; then exit 2; fi
 # Infrastructure regression tests select fixture behavior; the product matrix leaves this unset.
 fixture_mode=${SCRIPTSBOX_FIXTURE_MODE:-pass}
@@ -20,6 +22,7 @@ case "$fixture_mode" in pass|fail|term|hang|kill-parent) ;; *) exit 2;; esac
 # Test-only delay before the guest starts the test, so the host watchdog can be exercised.
 guest_delay=${SCRIPTSBOX_GUEST_DELAY:-0}
 case "$guest_delay" in ''|0?*|*[!0-9]*) exit 2;; esac
+if [ "${#guest_delay}" -gt 4 ]; then exit 2; fi
 if [ "$guest_delay" -gt 300 ]; then exit 2; fi
 echo "Test: $SCRIPT | $OS $VERSION | $ARCH | $PROVIDER | commit $(git rev-parse HEAD)"
 case "$PROVIDER" in
