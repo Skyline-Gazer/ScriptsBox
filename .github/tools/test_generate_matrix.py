@@ -112,6 +112,24 @@ class ExpandTests(unittest.TestCase):
                 "scripts/cat/a.sh", self.metadata([group(entrypoint="tests/bash.sh")]), self.tracked
             )
 
+    def test_rejects_crlf_entrypoint(self):
+        path = self.root / "scripts/cat/tests/crlf.sh"
+        path.write_bytes(b"#!/bin/sh\r\n")
+        self.tracked.add("scripts/cat/tests/crlf.sh")
+        with self.assertRaisesRegex(ValueError, "LF"):
+            generate_matrix.expand(
+                "scripts/cat/a.sh", self.metadata([group(entrypoint="tests/crlf.sh")]), self.tracked
+            )
+
+    def test_rejects_malformed_entrypoint(self):
+        path = self.root / "scripts/cat/tests/malformed.sh"
+        path.write_text("exit 0\n", encoding="utf-8")
+        self.tracked.add("scripts/cat/tests/malformed.sh")
+        with self.assertRaisesRegex(ValueError, "POSIX sh shebang"):
+            generate_matrix.expand(
+                "scripts/cat/a.sh", self.metadata([group(entrypoint="tests/malformed.sh")]), self.tracked
+            )
+
     def test_rejects_illegal_entrypoint(self):
         for entrypoint in ("tests/../test.sh", "/tests/test.sh", "tests/test.py", "other/test.sh"):
             with self.subTest(entrypoint=entrypoint), self.assertRaisesRegex(ValueError, "entrypoint"):
