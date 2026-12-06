@@ -19,7 +19,7 @@ class ValidatorTests(unittest.TestCase):
             for name, text in [("bad.PY", "return\n"), ("python-tool", "#!/usr/bin/env python3\nreturn\n")]:
                 with self.subTest(name=name), self.assertRaises(SyntaxError):
                     validate.syntax(self.file(d, name, text))
-            for name, text in [("bad.SH", "if\n"), ("shell-tool", "#!/bin/sh\nif\n"), ("bash-tool", "#!/usr/bin/env -S bash\nif\n"), ("env-tool", "#!/usr/bin/env -S LC_ALL=C bash\nif\n")]:
+            for name, text in [("bad.SH", "if\n"), ("shell-tool", "#!/bin/sh\nif\n"), ("bash-tool", "#!/usr/bin/env -S bash\nif\n"), ("env-tool", "#!/usr/bin/env -S LC_ALL=C bash\nif\n"), ("env-option-tool", "#!/usr/bin/env -S -u FOO bash\nif\n")]:
                 with self.subTest(name=name), self.assertRaises(validate.subprocess.CalledProcessError):
                     validate.syntax(self.file(d, name, text))
 
@@ -30,6 +30,9 @@ class ValidatorTests(unittest.TestCase):
                 validate.syntax(p)
                 run.assert_called_once_with(["busybox", "ash", "-n", str(p)], check=True)
             validate.syntax(self.file(d, "extglob", "#!/usr/bin/env -S bash -O extglob\ncase x in +([a-z])) :;; esac\n"))
+            validate.syntax(self.file(d, "env-option", "#!/usr/bin/env -S -u FOO bash\n: \n"))
+            with self.assertRaises(ValueError):
+                validate.syntax(self.file(d, "env-unsupported", "#!/usr/bin/env -S -Z bash\n: \n"))
             self.assertFalse(validate.orphan_document(self.file(d, "README.md", "---\n\n# Notes\n")))
 
     def test_untracked_document(self):

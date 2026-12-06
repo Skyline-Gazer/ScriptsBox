@@ -46,31 +46,6 @@ def objects(x, keys, bool_keys=()):
     )
 
 
-def testing_metadata(x):
-    if not (
-        isinstance(x, dict)
-        and set(x) == {"required", "type", "test_matrix"}
-        and x["required"] is True
-        and x["type"] == "e2e"
-        and isinstance(x["test_matrix"], list)
-        and bool(x["test_matrix"])
-    ):
-        return False
-    for group in x["test_matrix"]:
-        if not isinstance(group, dict) or set(group) != {
-            "os", "versions", "architectures", "environment", "entrypoint", "timeout_seconds"
-        }:
-            return False
-        env = group["environment"]
-        if not isinstance(group["os"], str) or not strings(group["versions"]) or not strings(group["architectures"]):
-            return False
-        if not isinstance(env, dict) or set(env) != {"type", "provider"} or not all(isinstance(env[k], str) for k in env):
-            return False
-        if not isinstance(group["entrypoint"], str) or type(group["timeout_seconds"]) is not int:
-            return False
-    return True
-
-
 def is_script(p):
     if p.suffix.lower() in EXT:
         return True
@@ -102,8 +77,6 @@ def validate_doc(p, doc):
     }
     for k in ("summary", "language", "entrypoint", "privileges"):
         rules[k] = string(d[k])
-    production = p.is_relative_to(ROOT / "scripts") and "tests" not in p.relative_to(ROOT / "scripts").parts[:-1]
-    rules["testing"] = not production or testing_metadata(d.get("testing"))
     v = d["validation"]
     rules["validation"] = (
         isinstance(v, dict) and set(v) == {"status", "tested_versions", "evidence"}
@@ -129,8 +102,21 @@ def interpreter(p):
                 args = words[1:]
                 if args and args[0] == "-S":
                     args = args[1:]
-                while args and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*=.*", args[0]):
-                    args = args[1:]
+                while args:
+                    if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*=.*", args[0]):
+                        args = args[1:]
+                        continue
+                    if args[0] in {"-u", "--unset"} and len(args) >= 2:
+                        args = args[2:]
+                        continue
+                    if args[0].startswith("--unset=") or args[0] in {
+                        "-i", "--ignore-environment", "-0", "--null", "-v", "--debug"
+                    }:
+                        args = args[1:]
+                        continue
+                    break
+                if args and args[0].startswith("-"):
+                    return "unsupported"
                 words = args
                 name = Path(args[0]).name if args else ""
             if re.fullmatch(r"python(?:[23](?:\.[0-9]+)?)?", name):
@@ -158,6 +144,8 @@ def syntax(p):
         subprocess.run(["busybox", "ash", "-n", str(p)], check=True)
     elif kind == "dash":
         subprocess.run(["dash", "-n", str(p)], check=True)
+    elif kind == "unsupported":
+        raise ValueError("unsupported env shebang options for a recognized interpreter")
 
 
 def orphan_document(p):

@@ -40,3 +40,4 @@ jobs:
         run: |
           .venv/bin/python .github/tools/validate.py
           .venv/bin/python -m unittest discover -s .github/tools -p 'test_*.py'
+          .venv/bin/python .github/tools/generate_matrix.py > /dev/null
