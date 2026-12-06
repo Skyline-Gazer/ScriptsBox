@@ -43,7 +43,7 @@ Runs only in GitHub Actions (`CI=true`) on the amd64 `ubuntu-24.04` runner. The 
 | qemu | missing marker (wrapper killed) | Nonzero; `PASS_MARKERS=0` and QEMU diagnostics |
 | qemu | host watchdog timeout | Nonzero; `SCRIPTSBOX_STAGE=delay`, `QEMU_EXIT=124` or `137`, `SCRIPTSBOX_QEMU_BUDGET=OK` for the 250-second watchdog interval, with `SCRIPTSBOX_QEMU_ELAPSED` at most 295 seconds |
 | qemu | guest test timeout | Nonzero; `SCRIPTSBOX_STAGE=test`, `QEMU_EXIT=0`, `FAIL_MARKERS=1` |
-| any | unsupported provider, architecture, timeout, leading-zero input, oversized digit string, or numeric boundary violation | Exit 2 |
+| any | unsupported provider, architecture, timeout, leading-zero input, oversized digit string, numeric boundary violation, or non-POSIX `sh` entrypoint | Exit 2 |
 
 ## Dependencies and CI setup
 

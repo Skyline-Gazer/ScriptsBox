@@ -130,6 +130,8 @@ run_case high-overhead PROVIDER=github-hosted OS=ubuntu VERSION=24.04 ARCH=amd64
 assert_exit high-overhead 2
 run_case high-delay PROVIDER=github-hosted OS=ubuntu VERSION=24.04 ARCH=amd64 SECONDS_LIMIT=30 SCRIPTSBOX_GUEST_DELAY=301
 assert_exit high-delay 2
+run_case non-posix-entrypoint PROVIDER=github-hosted OS=ubuntu VERSION=24.04 ARCH=amd64 SECONDS_LIMIT=30 TEST=.github/tools/tests/fixture-bash.sh
+assert_exit non-posix-entrypoint 2
 run_case overlong-timeout PROVIDER=github-hosted OS=ubuntu VERSION=24.04 ARCH=amd64 SECONDS_LIMIT=18446744073709551616
 assert_exit overlong-timeout 2
 run_case overlong-overhead PROVIDER=github-hosted OS=ubuntu VERSION=24.04 ARCH=amd64 SECONDS_LIMIT=30 QEMU_OVERHEAD=18446744073709551616
