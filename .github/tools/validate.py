@@ -103,11 +103,17 @@ def interpreter(p):
                 if args and args[0] == "-S":
                     args = args[1:]
                 while args:
+                    if args[0] == "--":
+                        args = args[1:]
+                        break
                     if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*=.*", args[0]):
                         args = args[1:]
                         continue
                     if args[0] in {"-u", "--unset"} and len(args) >= 2:
                         args = args[2:]
+                        continue
+                    if args[0].startswith("-u") and len(args[0]) > 2:
+                        args = args[1:]
                         continue
                     if args[0].startswith("--unset=") or args[0] in {
                         "-i", "--ignore-environment", "-0", "--null", "-v", "--debug"
