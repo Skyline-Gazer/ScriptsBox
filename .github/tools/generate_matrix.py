@@ -50,6 +50,10 @@ def expand(script, metadata, tracked):
         test = (Path(script).parent / entry).as_posix()
         if test not in tracked or not (ROOT / test).is_file() or (ROOT / test).is_symlink():
             fail(f"missing tracked test: {test}")
+        with (ROOT / test).open("rb") as handle:
+            shebang = handle.readline().rstrip(b"\r\n")
+        if shebang not in {b"#!/bin/sh", b"#!/usr/bin/env sh"}:
+            fail("test entrypoint must be POSIX sh")
         if not re.fullmatch(r"[A-Za-z0-9_./-]+", script):
             fail("unsupported script path")
         for version, arch in itertools.product(versions, arches):

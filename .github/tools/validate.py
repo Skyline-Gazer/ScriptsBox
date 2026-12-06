@@ -132,13 +132,17 @@ def interpreter(p):
             if name in {"sh", "ash", "dash", "bash"}:
                 if name == "bash":
                     opts = words[1:]
-                    for i, opt in enumerate(opts):
-                        if opt == "--":
+                    extglob = False
+                    i = 0
+                    while i < len(opts):
+                        if opts[i] == "--":
                             break
-                        if opt == "-O" and i + 1 < len(opts) and opts[i + 1] == "extglob":
-                            return "bash-extglob"
-                        if opt == "-Oextglob":
-                            return "bash-extglob"
+                        if opts[i] in {"-O", "+O"} and i + 1 < len(opts) and opts[i + 1] == "extglob":
+                            extglob = opts[i] == "-O"
+                            i += 2
+                            continue
+                        i += 1
+                    return "bash-extglob" if extglob else "bash"
                 return name
             # Do not parse a different explicitly declared language as shell/Python.
             return None

@@ -103,6 +103,15 @@ class ExpandTests(unittest.TestCase):
                 self.tracked,
             )
 
+    def test_rejects_non_posix_entrypoint(self):
+        path = self.root / "scripts/cat/tests/bash.sh"
+        path.write_text("#!/bin/bash\n", encoding="utf-8")
+        self.tracked.add("scripts/cat/tests/bash.sh")
+        with self.assertRaisesRegex(ValueError, "POSIX sh"):
+            generate_matrix.expand(
+                "scripts/cat/a.sh", self.metadata([group(entrypoint="tests/bash.sh")]), self.tracked
+            )
+
     def test_rejects_illegal_entrypoint(self):
         for entrypoint in ("tests/../test.sh", "/tests/test.sh", "tests/test.py", "other/test.sh"):
             with self.subTest(entrypoint=entrypoint), self.assertRaisesRegex(ValueError, "entrypoint"):
