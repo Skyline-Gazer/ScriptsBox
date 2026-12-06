@@ -77,7 +77,10 @@ The Owner authorized the following decisions for PR #2:
 - **OD-03 — existing repository rulesets preserved.** No self-controlled workflow is introduced or represented as an independent review gate.
 - **OD-04 — external HTTPS endpoint accepted with fail-closed behavior.** The `example.com` dependency remains; a controlled HTTPS fixture is tracked separately in [#3](https://github.com/Skyline-Gazer/ScriptsBox/issues/3).
 - **OD-05 — targeted Thread #23 remediation authorized.** The diagnostic sanitizer, exit-status propagation and regression tests are in scope.
-- **OD-06 — merge remains locked pending final Owner authorization.**
+- **OD-06 — merge remains locked pending final Owner authorization.** Superseded by OD-09.
+- **OD-07 — Thread #34 closed as a reviewer-confirmed false positive.**
+- **OD-08 — Thread #35 closed as the accepted OD-04 external-HTTPS limitation.** Issue [#3](https://github.com/Skyline-Gazer/ScriptsBox/issues/3) remains the controlled-fixture follow-up.
+- **OD-09 — merge authorized after final qualification.** PR #2 may merge to `main` once the current HEAD has all required CI success, a formal CodeRabbit approval, zero unresolved review threads and a satisfied ruleset. Merge remains blocked otherwise.
 
 The original request record is retained below. These decisions disposition the earlier requests: S-01 is accepted under OD-01, S-02 under OD-02, S-03 under OD-03, and S-04 under OD-04. They do not turn an accepted limitation into a fix.
 
