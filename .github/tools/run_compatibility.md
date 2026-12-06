@@ -40,7 +40,7 @@ All variables are required unless a default is stated. `IMAGE` is required for D
 | `ARCH` | `amd64` or `arm64`; checked against `uname -m` | none |
 | `PROVIDER` | `docker`, `github-hosted` or `qemu` | none |
 | `IMAGE` | Container image for Docker | none |
-| `SECONDS_LIMIT` | Test timeout in seconds | none |
+| `SECONDS_LIMIT` | Test timeout in seconds, 1–1200 | none |
 | `SCRIPTSBOX_RUN_ID` | Docker name/label suffix | process ID |
 | `QEMU_OVERHEAD` | Host watchdog allowance added to `SECONDS_LIMIT`, 30–900 | `420` |
 | `SCRIPTSBOX_FIXTURE_MODE` | `pass`, `fail`, `term`, `hang` or `kill-parent`; infrastructure tests only | `pass` |
@@ -69,7 +69,7 @@ The CI user needs passwordless `sudo` for QEMU packages. Docker requires the run
 
 ## Timeouts and cleanup
 
-- Every hosted, Docker and guest test command uses `timeout -k`: `SECONDS_LIMIT` is the SIGTERM deadline, and the hard bound is `SECONDS_LIMIT` plus the kill-after interval (5 s hosted, 10 s Docker/guest, 30 s QEMU host watchdog). The QEMU watchdog budget is `SECONDS_LIMIT + QEMU_OVERHEAD`; its hard bound adds the 30-second kill-after. Numeric inputs with leading zeros are rejected, and the QEMU interval is measured with a monotonic clock. Infrastructure tests assert the guest stage, the watchdog budget and an upper bound separately from setup time.
+- Every hosted, Docker and guest test command uses `timeout -k`: `SECONDS_LIMIT` is the SIGTERM deadline, and the hard bound is `SECONDS_LIMIT` plus the kill-after interval (5 s hosted, 10 s Docker/guest, 30 s QEMU host watchdog). The QEMU watchdog budget is `SECONDS_LIMIT + QEMU_OVERHEAD`; its hard bound adds the 30-second kill-after. Numeric inputs with leading zeros are rejected; values outside the documented ranges exit 2. The QEMU interval is measured with a monotonic clock. Infrastructure tests assert the guest stage, the watchdog budget and an upper bound separately from setup time.
 - Docker containers are named, tracked with `--cidfile` and labeled; an `EXIT` trap runs `docker rm -f`. Killing the Docker client after the kill-after interval does not stop the container, so the trap is required.
 - QEMU temporary disks, seed and serial logs are removed by the `EXIT` trap after diagnostics.
 - A missing `SCRIPTSBOX_TEST_RESULT=PASS`, a `FAIL` marker, a nonzero QEMU exit or a watchdog timeout fails the job.

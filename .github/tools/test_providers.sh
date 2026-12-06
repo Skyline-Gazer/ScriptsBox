@@ -16,10 +16,12 @@ bash .github/tools/tests/test_qemu_diagnostics.sh
 pass() { printf 'INFRA_PASS: %s\n' "$1"; }
 fail() { printf 'INFRA_FAIL: %s\n' "$1"; failures=$((failures + 1)); }
 
+monotonic_ms() { python3 -c 'import time; print(time.monotonic_ns() // 1000000)'; }
+
 run_case() {
   local name=$1 start case_tmp
   shift
-  start=$(date +%s)
+  start=$(monotonic_ms)
   case_tmp="$tmp/case-$name"
   mkdir -p "$case_tmp"
   set +e
@@ -27,7 +29,7 @@ run_case() {
     bash .github/tools/run_compatibility.sh >"$tmp/$name.log" 2>&1
   status=$?
   set -e
-  elapsed=$(( $(date +%s) - start ))
+  elapsed=$(( ($(monotonic_ms) - start) / 1000 ))
   printf 'INFRA_CASE: %s exit=%s seconds=%s\n' "$name" "$status" "$elapsed"
   sed -n '1,120p' "$tmp/$name.log"
   if [ -n "$(find "$case_tmp" -mindepth 1 -print -quit)" ]; then
@@ -57,7 +59,8 @@ run_case hosted-fail PROVIDER=github-hosted OS=ubuntu VERSION=24.04 ARCH=amd64 S
 assert_nonzero hosted-fail
 assert_contains hosted-fail 'SCRIPTSBOX_DIAG=HOSTED_EXIT=3'
 run_case hosted-term PROVIDER=github-hosted OS=ubuntu VERSION=24.04 ARCH=amd64 SECONDS_LIMIT=5 SCRIPTSBOX_FIXTURE_MODE=term
-assert_nonzero hosted-term
+assert_exit hosted-term 137
+assert_contains hosted-term 'FIXTURE=TERM_IGNORED'
 assert_under hosted-term 15
 run_case hosted-version PROVIDER=github-hosted OS=ubuntu VERSION=22.04 ARCH=amd64 SECONDS_LIMIT=30 SCRIPTSBOX_FIXTURE_MODE=pass
 assert_nonzero hosted-version
@@ -70,7 +73,8 @@ assert_nonzero docker-fail
 assert_contains docker-fail 'SCRIPTSBOX_DIAG=DOCKER_EXIT=3'
 docker_id="infra-$$"
 run_case docker-term PROVIDER=docker IMAGE=alpine:3.22 OS=alpine VERSION=3.22 ARCH=amd64 SECONDS_LIMIT=15 SCRIPTSBOX_FIXTURE_MODE=term SCRIPTSBOX_RUN_ID="$docker_id"
-assert_nonzero docker-term
+assert_exit docker-term 137
+assert_contains docker-term 'FIXTURE=TERM_IGNORED'
 assert_under docker-term 30
 if [ -n "$(docker ps -aq --filter "label=scriptsbox-run=$docker_id")" ]; then
   fail "docker-term container still present after timeout"
@@ -116,6 +120,16 @@ run_case invalid-timeout PROVIDER=github-hosted OS=ubuntu VERSION=24.04 ARCH=amd
 assert_exit invalid-timeout 2
 run_case padded-timeout PROVIDER=qemu OS=alpine VERSION=3.22.6 ARCH=amd64 SECONDS_LIMIT=090
 assert_exit padded-timeout 2
+run_case low-timeout PROVIDER=github-hosted OS=ubuntu VERSION=24.04 ARCH=amd64 SECONDS_LIMIT=0
+assert_exit low-timeout 2
+run_case high-timeout PROVIDER=github-hosted OS=ubuntu VERSION=24.04 ARCH=amd64 SECONDS_LIMIT=1201
+assert_exit high-timeout 2
+run_case low-overhead PROVIDER=github-hosted OS=ubuntu VERSION=24.04 ARCH=amd64 SECONDS_LIMIT=30 QEMU_OVERHEAD=29
+assert_exit low-overhead 2
+run_case high-overhead PROVIDER=github-hosted OS=ubuntu VERSION=24.04 ARCH=amd64 SECONDS_LIMIT=30 QEMU_OVERHEAD=901
+assert_exit high-overhead 2
+run_case high-delay PROVIDER=github-hosted OS=ubuntu VERSION=24.04 ARCH=amd64 SECONDS_LIMIT=30 SCRIPTSBOX_GUEST_DELAY=301
+assert_exit high-delay 2
 
 if [ "$failures" -ne 0 ]; then
   echo "INFRA_RESULT=FAIL failures=$failures"

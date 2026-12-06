@@ -33,21 +33,21 @@ Runs only in GitHub Actions (`CI=true`) on the amd64 `ubuntu-24.04` runner. The 
 | --- | --- | --- |
 | github-hosted | pass | Exit 0, `E2E PASS` |
 | github-hosted | fail | Nonzero; `SCRIPTSBOX_DIAG=HOSTED_EXIT=3` |
-| github-hosted | ignores SIGTERM | Nonzero within the 5-second deadline plus 5-second kill-after and scheduling allowance (15-second bound) |
+| github-hosted | ignores SIGTERM | Exit 137, `FIXTURE=TERM_IGNORED`, within the 5-second deadline plus 5-second kill-after and allowance (15-second bound) |
 | github-hosted | wrong OS version | Nonzero before the test |
 | docker | pass | Exit 0 |
 | docker | fail | Nonzero; `SCRIPTSBOX_DIAG=DOCKER_EXIT=3` |
-| docker | ignores SIGTERM | Nonzero within the 15-second deadline plus 10-second kill-after and allowance (30-second bound); no container remains for `scriptsbox-run` |
+| docker | ignores SIGTERM | Exit 137, `FIXTURE=TERM_IGNORED`, within the 15-second deadline plus 10-second kill-after and allowance (30-second bound); no container remains for `scriptsbox-run` |
 | qemu | pass | Exit 0; one `SCRIPTSBOX_TEST_RESULT=PASS` marker |
 | qemu | test failure | Nonzero; `FAIL_MARKERS=1` |
 | qemu | missing marker (wrapper killed) | Nonzero; `PASS_MARKERS=0` and QEMU diagnostics |
 | qemu | host watchdog timeout | Nonzero; `SCRIPTSBOX_STAGE=delay`, `QEMU_EXIT=124` or `137`, `SCRIPTSBOX_QEMU_BUDGET=OK` for the 250-second watchdog interval, with `SCRIPTSBOX_QEMU_ELAPSED` at most 295 seconds |
 | qemu | guest test timeout | Nonzero; `SCRIPTSBOX_STAGE=test`, `QEMU_EXIT=0`, `FAIL_MARKERS=1` |
-| any | unsupported provider, architecture, timeout, or leading-zero numeric input | Exit 2 |
+| any | unsupported provider, architecture, timeout, leading-zero input, or numeric boundary violation | Exit 2 |
 
 ## Dependencies and CI setup
 
-The job first runs `.github/tools/tests/test_qemu_diagnostics.sh`, which uses synthetic serial logs only. It covers exact marker allowlisting, unknown marker names, known names with invalid or sensitive-looking values, marker injection on both success and failure, original nonzero QEMU status propagation, and missing, duplicate and FAIL result markers. The real QEMU cases below cover boot, marker absence, host watchdog, guest timeout and process cleanup.
+The job first runs `.github/tools/tests/test_qemu_diagnostics.sh`, which uses synthetic serial logs only. It covers exact marker allowlisting, unknown marker names, known names with invalid or sensitive-looking values, marker injection on both success and failure, original nonzero QEMU status propagation, and missing, duplicate and FAIL result markers. The real QEMU cases below cover boot, marker absence, host watchdog, guest timeout, provider SIGTERM handling, numeric boundaries and process cleanup. Timeout elapsed values use a monotonic clock.
 
 The workflow uses `actions/checkout` with `persist-credentials: false`. `run_compatibility.sh` installs QEMU and `cloud-image-utils` with `sudo apt-get`; the runner image already provides Docker, Bash, Git and curl. No test dependency is installed locally or persisted outside the disposable runner.
 
