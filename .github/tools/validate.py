@@ -105,6 +105,8 @@ def interpreter(p):
                 while args:
                     if args[0] == "--":
                         args = args[1:]
+                        while args and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*=.*", args[0]):
+                            args = args[1:]
                         break
                     if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*=.*", args[0]):
                         args = args[1:]
