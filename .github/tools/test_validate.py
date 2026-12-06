@@ -19,7 +19,7 @@ class ValidatorTests(unittest.TestCase):
             for name, text in [("bad.PY", "return\n"), ("python-tool", "#!/usr/bin/env python3\nreturn\n")]:
                 with self.subTest(name=name), self.assertRaises(SyntaxError):
                     validate.syntax(self.file(d, name, text))
-            for name, text in [("bad.SH", "if\n"), ("shell-tool", "#!/bin/sh\nif\n"), ("bash-tool", "#!/usr/bin/env -S bash\nif\n"), ("env-tool", "#!/usr/bin/env -S LC_ALL=C bash\nif\n"), ("env-option-tool", "#!/usr/bin/env -S -u FOO bash\nif\n"), ("env-attached-tool", "#!/usr/bin/env -S -uFOO bash\nif\n"), ("env-terminator-tool", "#!/usr/bin/env -S -- LC_ALL=C bash\nif\n")]:
+            for name, text in [("bad.SH", "if\n"), ("shell-tool", "#!/bin/sh\nif\n"), ("bash-tool", "#!/usr/bin/env -S bash\nif\n"), ("env-tool", "#!/usr/bin/env -S LC_ALL=C bash\nif\n"), ("env-option-tool", "#!/usr/bin/env -S -u FOO bash\nif\n"), ("env-attached-tool", "#!/usr/bin/env -S -uFOO bash\nif\n"), ("env-terminator-tool", "#!/usr/bin/env -S -- LC_ALL=C bash\nif\n"), ("extglob-disabled", "#!/usr/bin/env -S bash -e -O extglob +O extglob\ncase x in +([a-z])) :;; esac\n"), ("extglob-attached", "#!/usr/bin/env -S bash -Oextglob\ncase x in +([a-z])) :;; esac\n")]:
                 with self.subTest(name=name), self.assertRaises(validate.subprocess.CalledProcessError):
                     validate.syntax(self.file(d, name, text))
 
