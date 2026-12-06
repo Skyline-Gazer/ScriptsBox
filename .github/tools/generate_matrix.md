@@ -54,7 +54,7 @@ The same dependency installation is used by the `script-docs` job for the valida
 - `testing` must be exactly `{required, type, test_matrix}`; `required` must be `true`, `type` must be `e2e`, and the matrix must be nonempty.
 - Each group must contain exactly `os`, `versions`, `architectures`, `environment`, `entrypoint` and `timeout_seconds`.
 - Versions and architectures must be nonempty string lists; their Cartesian product is expanded.
-- `entrypoint` must match `tests/*.sh` relative to the script and must be a tracked, non-symlinked regular file.
+- `entrypoint` must match `tests/*.sh` relative to the script, must be a tracked, non-symlinked regular file, and its first line must be exactly `#!/bin/sh` or `#!/usr/bin/env sh`.
 - `timeout_seconds` must be an integer from 10 to 1200.
 - Supported environments: Docker (`alpine`, `ubuntu`, `debian` allowlisted versions), GitHub-hosted Ubuntu VM, and QEMU Alpine (`3.22.6`, `3.23.6`). Bare-metal and unknown providers fail.
 - Duplicate `(os, version, arch, environment, provider)` rows fail.
