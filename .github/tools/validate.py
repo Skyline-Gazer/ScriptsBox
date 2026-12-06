@@ -54,12 +54,12 @@ def is_script(p):
 
 
 def front_matter(doc):
-    return re.fullmatch(r"---\r?\n(.*?)\r?\n---\r?\n(.*)", doc.read_text(encoding="utf-8"), re.S)
+    return re.fullmatch(r"---\r?\n(.*?)\r?\n---(?:\r?\n(.*))?", doc.read_text(encoding="utf-8"), re.S)
 
 
 def validate_doc(p, doc):
     match = front_matter(doc)
-    if not match or not match[2].strip():
+    if not match or not (match[2] or "").strip():
         raise ValueError("expected YAML front matter and nonempty Markdown body")
     d = yaml.load(match[1], Loader=UniqueLoader)
     if not isinstance(d, dict) or not (KEYS <= set(d) <= KEYS | {"testing"}):
@@ -130,8 +130,15 @@ def interpreter(p):
             if re.fullmatch(r"python(?:[23](?:\.[0-9]+)?)?", name):
                 return "python"
             if name in {"sh", "ash", "dash", "bash"}:
-                if name == "bash" and words[1:3] == ["-O", "extglob"]:
-                    return "bash-extglob"
+                if name == "bash":
+                    opts = words[1:]
+                    for i, opt in enumerate(opts):
+                        if opt == "--":
+                            break
+                        if opt == "-O" and i + 1 < len(opts) and opts[i + 1] == "extglob":
+                            return "bash-extglob"
+                        if opt == "-Oextglob":
+                            return "bash-extglob"
                 return name
             # Do not parse a different explicitly declared language as shell/Python.
             return None

@@ -58,14 +58,14 @@ OS=alpine VERSION=3.22.6 ARCH=amd64 PROVIDER=qemu SECONDS_LIMIT=900 \
 ## Dependencies and setup
 
 - Hosted runner: Docker, Bash, Git, curl and Python are preinstalled on `ubuntu-24.04`.
-- QEMU provider: `sudo apt-get install -y qemu-system-x86|qemu-system-arm qemu-efi-aarch64 cloud-image-utils`; the script runs `apt-get update` and the install on the disposable runner.
+- QEMU provider on amd64: `sudo apt-get install -y qemu-system-x86 cloud-image-utils`; on arm64: `sudo apt-get install -y qemu-system-arm qemu-efi-aarch64 cloud-image-utils`. The script runs `apt-get update` and the matching install on the disposable runner.
 - Alpine image: downloaded from `dl-cdn.alpinelinux.org` and checked against the published SHA512. This detects archive corruption or mismatch; it is not independent signature verification.
 - Container provider: `docker run --pull always` pulls the allowlisted image.
 - No dependency is installed on a developer machine.
 
 ## Privileges and side effects
 
-The CI user needs passwordless `sudo` for QEMU packages. Docker requires the runner user's Docker access. The script downloads images, boots a disposable VM or container, and removes them. It does not modify the repository. The VM executes the tracked test as root inside the guest; the container test runs under the image's default user.
+The CI user needs passwordless `sudo` for QEMU packages. Docker requires the runner user's Docker access. The script downloads images, boots a disposable VM or container, and removes them. It does not modify the repository. The VM executes the tracked test as root inside the guest; the container test runs under the image's default user. Test entrypoints are executed with `sh` on every provider; they must be POSIX `sh` scripts whose first line is `#!/bin/sh` or `#!/usr/bin/env sh`, and other shebangs are rejected with exit 2.
 
 ## Timeouts and cleanup
 

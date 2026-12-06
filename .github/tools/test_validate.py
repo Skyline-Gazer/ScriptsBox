@@ -30,6 +30,7 @@ class ValidatorTests(unittest.TestCase):
                 validate.syntax(p)
                 run.assert_called_once_with(["busybox", "ash", "-n", str(p)], check=True)
             validate.syntax(self.file(d, "extglob", "#!/usr/bin/env -S bash -O extglob\ncase x in +([a-z])) :;; esac\n"))
+            validate.syntax(self.file(d, "extglob-after-option", "#!/usr/bin/env -S bash -e -O extglob\ncase x in +([a-z])) :;; esac\n"))
             validate.syntax(self.file(d, "env-option", "#!/usr/bin/env -S -u FOO bash\n: \n"))
             validate.syntax(self.file(d, "env-attached", "#!/usr/bin/env -S -uFOO bash\n: \n"))
             validate.syntax(self.file(d, "env-terminator", "#!/usr/bin/env -S -- bash\n: \n"))
@@ -57,6 +58,7 @@ class ValidatorTests(unittest.TestCase):
                 with self.subTest(metadata=metadata):
                     p = self.file(d, "a.md", "---\n" + metadata + "\n---\n# Doc\n")
                     self.assertTrue(validate.orphan_document(p))
+            self.assertTrue(validate.orphan_document(self.file(d, "eof.md", "---\nscript: a.sh\n---")))
 
     def test_uncategorized_script(self):
         with tempfile.TemporaryDirectory() as d:

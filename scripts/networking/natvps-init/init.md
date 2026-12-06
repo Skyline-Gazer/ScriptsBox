@@ -27,7 +27,8 @@ dependencies:
   - {name: "Xray-core", version: "unverified", required_for: "服务运行；由脚本下载"}
 privileges: "安装、probe、维护及 link 需要 root；status/help 不显式要求 root"
 side_effects:
-  - "probe 会安装 APK 软件包；安装/维护会写入系统目录、创建用户或重启服务"
+  - "probe、self-update、update、network 和 reconfigure 会在确认前安装 APK 依赖；取消操作不会卸载这些软件包"
+  - "安装/维护会写入系统目录、创建用户或重启服务，并可能在 /root/natvps-backups 留下备份；按 Backups 章节恢复或清理"
   - "网络探测向第三方暴露出口 IP；link 输出敏感凭据"
 testing:
   required: true
@@ -164,7 +165,7 @@ cat /root/xray-client.txt
 | reality-opts.short-id | URI 中的 sid |
 | udp | true (optional client capability) |
 
-完整节点 URI 包含访问凭据，不要发到 GitHub、公开日志或截图中。服务端私钥仅保存在服务器配置文件中。
+完整节点 URI 包含访问凭据，不要发到 GitHub、公开日志或截图中。服务端私钥保存在服务器配置文件中；维护备份 `/root/natvps-backups/` 也复制该配置，因此同样包含私钥，并在成功维护后保留。备份仅 root 可访问，应在确认无需回滚后按访问控制要求删除。
 
 ## Verification
 
@@ -219,7 +220,11 @@ sh init.sh self-update
 
 ### Backups
 
-维护操作备份位于 /root/natvps-backups/update-*、network-* 或 reconfigure-*，仅 root 可访问。保留旧配置和凭据，注意备份容量和访问控制。自动回滚以本地服务状态和监听为依据，不保证外部 NAT/客户端可用；断电或 SIGKILL 可能需要手工恢复。只支持本项目创建的单入站配置和节点链接，不支持任意第三方 Xray 布局。
+维护操作备份位于 `/root/natvps-backups/update-*`、`network-*` 或 `reconfigure-*`，仅 root 可访问。`update-*` 包含旧 `xray` 二进制、`config.json` 和 `xray-client.txt`；`network-*` 与 `reconfigure-*` 包含旧 `config.json` 和 `xray-client.txt`。备份保留旧配置、节点链接和配置内私钥，注意容量与访问控制，确认无需回滚后再删除。
+
+恢复时使用备份目录中的文件覆盖对应路径：`update-*` 将 `xray` 恢复到 `/usr/local/bin/xray`，将 `config.json` 恢复到 `/etc/xray/config.json`；`network-*`/`reconfigure-*` 只恢复 `config.json`。随后执行 `rc-service xray restart`、`/usr/local/bin/xray run -test -config /etc/xray/config.json` 和 `rc-service xray status`，并验证本地监听；外部 NAT 和客户端可用性需另行验证，旧节点链接可能需重新导入。
+
+自动回滚以本地服务状态和监听为依据，不保证外部 NAT/客户端可用。更新中断时先检查日志和备份；若自动回滚失败，按上述步骤手工恢复并确认服务健康后再删除备份。断电或 SIGKILL 可能留下未完成的维护状态，需要手工恢复。只支持本项目创建的单入站配置和节点链接，不支持任意第三方 Xray 布局。
 
 ## Operations
 
