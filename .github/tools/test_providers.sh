@@ -132,6 +132,10 @@ run_case high-delay PROVIDER=github-hosted OS=ubuntu VERSION=24.04 ARCH=amd64 SE
 assert_exit high-delay 2
 run_case non-posix-entrypoint PROVIDER=github-hosted OS=ubuntu VERSION=24.04 ARCH=amd64 SECONDS_LIMIT=30 TEST=.github/tools/tests/fixture-bash.sh
 assert_exit non-posix-entrypoint 2
+run_case crlf-entrypoint PROVIDER=github-hosted OS=ubuntu VERSION=24.04 ARCH=amd64 SECONDS_LIMIT=30 TEST=.github/tools/tests/fixture-crlf.sh
+assert_exit crlf-entrypoint 2
+run_case malformed-entrypoint PROVIDER=github-hosted OS=ubuntu VERSION=24.04 ARCH=amd64 SECONDS_LIMIT=30 TEST=.github/tools/tests/fixture-malformed.sh
+assert_exit malformed-entrypoint 2
 run_case overlong-timeout PROVIDER=github-hosted OS=ubuntu VERSION=24.04 ARCH=amd64 SECONDS_LIMIT=18446744073709551616
 assert_exit overlong-timeout 2
 run_case overlong-overhead PROVIDER=github-hosted OS=ubuntu VERSION=24.04 ARCH=amd64 SECONDS_LIMIT=30 QEMU_OVERHEAD=18446744073709551616

@@ -8,7 +8,10 @@ case "$ARCH" in amd64) expected_arch=x86_64;; arm64) expected_arch=aarch64;; *) 
 test "$(uname -m)" = "$expected_arch"
 case "$TEST" in scripts/*/tests/*.sh|.github/tools/tests/*.sh) ;; *) exit 2;; esac
 test -f "$TEST"
-case "$(head -n 1 "$TEST")" in '#!/bin/sh'|'#!/usr/bin/env sh') ;; *) exit 2;; esac
+first_line=$(head -n 1 "$TEST")
+case "$first_line" in *$'\r'*) exit 2;; esac
+if [ "$(head -n 1 "$TEST" | wc -l)" -ne 1 ]; then exit 2; fi
+case "$first_line" in '#!/bin/sh'|'#!/usr/bin/env sh') ;; *) exit 2;; esac
 case "$SECONDS_LIMIT" in ''|0?*|*[!0-9]*) exit 2;; esac
 if [ "${#SECONDS_LIMIT}" -gt 4 ]; then exit 2; fi
 if [ "$SECONDS_LIMIT" -lt 1 ] || [ "$SECONDS_LIMIT" -gt 1200 ]; then exit 2; fi

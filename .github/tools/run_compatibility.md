@@ -65,7 +65,7 @@ OS=alpine VERSION=3.22.6 ARCH=amd64 PROVIDER=qemu SECONDS_LIMIT=900 \
 
 ## Privileges and side effects
 
-The CI user needs passwordless `sudo` for QEMU packages. Docker requires the runner user's Docker access. The script downloads images, boots a disposable VM or container, and removes them. It does not modify the repository. The VM executes the tracked test as root inside the guest; the container test runs under the image's default user. Test entrypoints are executed with `sh` on every provider; they must be POSIX `sh` scripts whose first line is `#!/bin/sh` or `#!/usr/bin/env sh`, and other shebangs are rejected with exit 2.
+The CI user needs passwordless `sudo` for QEMU packages. Docker requires the runner user's Docker access. The script downloads images, boots a disposable VM or container, and removes them. It does not modify the repository. The VM executes the tracked test as root inside the guest; the container test runs under the image's default user. Test entrypoints are executed with `sh` on every provider; they must be POSIX `sh` scripts whose first line is exactly `#!/bin/sh` or `#!/usr/bin/env sh`, terminated by LF; other shebangs, CRLF, and a missing final newline are rejected with exit 2.
 
 ## Timeouts and cleanup
 
