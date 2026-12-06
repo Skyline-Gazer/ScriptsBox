@@ -2,10 +2,11 @@ name: Validate
 on:
   pull_request:
     branches: [main, dev]
+    types: [opened, synchronize, reopened, edited]
 permissions:
   contents: read
 concurrency:
-  group: validate-${{ github.event.pull_request.number || github.ref }}-${{ github.sha }}
+  group: validate-${{ github.event.pull_request.number || github.ref }}-${{ github.event.action }}-${{ github.event.changes.base != null && 'base' || 'other' }}-${{ github.sha }}
   cancel-in-progress: true
 jobs:
   release-source:

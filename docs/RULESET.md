@@ -37,7 +37,7 @@ Settings → General → Default branch: dev。GitHub 默认 PR base 因此可�
 - GitHub Actions "Required workflows" and organization rulesets are not available on the current org plan. "Restrict file paths" is a push-ruleset rule for private or internal repositories and does not apply to this public repository.
 - A skipped job reports `success`; `neutral` and `skipped` statuses also satisfy required checks. A successful CodeRabbit or Sourcery check can mean analysis completed with findings.
 - Required checks are bound to the expected app, but any workflow job in this repository can report a check under the GitHub Actions app if it declares sufficient `permissions`. Required check names alone cannot distinguish the intended job from a replacement job.
-- Skipped workflows due to branch/path filtering leave required checks pending, but a job skipped by `if` reports `success`. A later skipped check suite can therefore mask an earlier real failure. For that reason the release workflows do not subscribe to `edited` with skipped jobs.
+- The release workflows subscribe to `edited`. Every edit runs the full jobs; no required check is skipped. Concurrency groups include the event action, the base-change state and the SHA, so a metadata edit cannot cancel a source-validation run and cannot publish a skipped required check. Metadata edits therefore cost a full run; that is accepted to avoid false-success check suites.
 - A workflow run triggered by `workflow_dispatch` does not satisfy a required check on a pull request.
 
 ## Owner authorization
@@ -60,13 +60,13 @@ Settings → General → Default branch: dev。GitHub 默认 PR base 因此可�
 - That every review finding is semantically correct or confirmed by the reviewer.
 - That a successful bot status means no unresolved findings.
 - That the deployed matrix was not weakened by editing the workflow in the same PR.
-- That a retargeted PR was validated. Retargeting is not revalidated, and pending checks are not a guaranteed barrier: if the new merge commit has no status, GitHub can evaluate required checks against the unchanged head commit. The primary control is to open the PR directly against `main`; after any retarget, do not merge until required checks pass on a commit produced or tested for the `main` base.
+- That a retargeted PR was validated before the `edited` subscription runs. The workflows now run `release-source`, `script-docs`, the generator and the compatibility matrix for the new base; merge only after those checks pass on the retargeted head. Pending or stale checks are never accepted as approval.
 
 ## Release procedure
 
 - Open the release PR directly from `dev` against `main`. Do not retarget a PR from `dev` to `main`.
-- A retargeted PR is not revalidated. Do not rely on pending checks as a barrier; if one is retargeted despite this procedure, close and reopen it or push a new commit, then verify the required checks ran on a commit produced or tested for the `main` base before merging.
-- Subscribing to `edited` and skipping jobs when the base did not change was rejected: a skipped required check reports success and can hide a real failure.
+- A retargeted PR runs the full validation again through `edited`. Verify the new run corresponds to the current base and SHA; do not rely on checks from before the retarget.
+- `edited` runs all jobs rather than skipping jobs when the base did not change: a skipped required check reports success and can hide a real failure. The concurrency key separates metadata edits from source runs.
 
 ## Owner Decisions (authorized 2026-12-05)
 

@@ -2,6 +2,7 @@ name: Compatibility
 on:
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, edited]
   workflow_dispatch:
     inputs:
       force_failure:
@@ -11,7 +12,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: compatibility-${{ github.event.pull_request.number || github.ref }}-${{ github.sha }}
+  group: compatibility-${{ github.event.pull_request.number || github.ref }}-${{ github.event.action }}-${{ github.event.changes.base != null && 'base' || 'other' }}-${{ github.sha }}
   cancel-in-progress: true
 jobs:
   plan:
