@@ -34,7 +34,7 @@ Keep the existing YAML front matter and machine-readable compatibility metadata 
 - Distinguish container, VM, and bare-metal claims. Container testing is not proof of VM or bare-metal compatibility.
 - Preserve the Docker, QEMU, and hosted-runner testing capabilities.
 - Never substitute a locally configured environment for required cloud E2E acceptance.
-- Do not repeat unaffected expensive E2E jobs unnecessarily during development, but required final CI checks must pass.
+- Required compatibility CI selects all declared rows for affected independent script directories; allowlisted repository prose needs no runtime E2E. CI/shared/unknown changes, manual and scheduled runs require full compatibility and infrastructure tests. Never treat unselected rows as newly verified or suppress a required failing row.
 
 ## Automated code review
 
