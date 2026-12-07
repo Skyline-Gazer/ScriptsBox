@@ -1,0 +1,108 @@
+name: Compatibility
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited]
+  workflow_dispatch:
+    inputs:
+      force_failure:
+        description: "Fail the plan job to verify compatibility-tests rejects failures"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: compatibility-${{ github.event.pull_request.number || github.ref }}-${{ github.event.action }}-${{ github.event.changes.base != null && 'base' || 'other' }}-${{ github.sha }}
+  cancel-in-progress: true
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Generate matrix
+        id: matrix
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install PyYAML==6.0.2
+          matrix=$(.venv/bin/python .github/tools/generate_matrix.py)
+          printf 'matrix=%s\n' "$matrix" >> "$GITHUB_OUTPUT"
+          if [ "${{ github.event.inputs.force_failure }}" = "true" ]; then
+            echo "Forced failure: verifying that compatibility-tests rejects a failed plan" >&2
+            exit 1
+          fi
+  execute:
+    needs: plan
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    name: E2E ${{ matrix.id }} / ${{ matrix.os }} ${{ matrix.version }} / ${{ matrix.arch }} / ${{ matrix.provider }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run E2E
+        shell: bash
+        env:
+          SCRIPT: ${{ matrix.script }}
+          TEST: ${{ matrix.test }}
+          OS: ${{ matrix.os }}
+          VERSION: ${{ matrix.version }}
+          ARCH: ${{ matrix.arch }}
+          PROVIDER: ${{ matrix.provider }}
+          IMAGE: ${{ matrix.image }}
+          SECONDS_LIMIT: ${{ matrix.timeout }}
+          SCRIPTSBOX_RUN_ID: ${{ github.run_id }}-${{ matrix.id }}
+        run: |
+          set -o pipefail
+          bash .github/tools/run_compatibility.sh 2>&1 | tee compatibility.log
+          printf 'PASS: %s %s %s %s (%s)\n' "$OS" "$VERSION" "$ARCH" "$PROVIDER" "$(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: compatibility-${{ matrix.id }}-attempt-${{ github.run_attempt }}
+          path: compatibility.log
+          if-no-files-found: error
+          retention-days: 30
+  infrastructure:
+    name: infrastructure-tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Provider, timeout and cleanup regression tests
+        shell: bash
+        run: |
+          set -o pipefail
+          bash .github/tools/test_providers.sh 2>&1 | tee infrastructure.log
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: infrastructure-attempt-${{ github.run_attempt }}
+          path: infrastructure.log
+          if-no-files-found: error
+          retention-days: 30
+  compatibility-tests:
+    name: compatibility-tests
+    if: always()
+    needs: [plan, execute, infrastructure]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require all matrix jobs
+        env:
+          PLAN: ${{ needs.plan.result }}
+          EXECUTE: ${{ needs.execute.result }}
+          INFRASTRUCTURE: ${{ needs.infrastructure.result }}
+        run: |
+          test "$PLAN" = success
+          test "$EXECUTE" = success
+          test "$INFRASTRUCTURE" = success

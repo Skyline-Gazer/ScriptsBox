@@ -1,0 +1,44 @@
+name: Validate
+on:
+  pull_request:
+    branches: [main, dev]
+    types: [opened, synchronize, reopened, edited]
+permissions:
+  contents: read
+concurrency:
+  group: validate-${{ github.event.pull_request.number || github.ref }}-${{ github.event.action }}-${{ github.event.changes.base != null && 'base' || 'other' }}-${{ github.sha }}
+  cancel-in-progress: true
+jobs:
+  release-source:
+    name: release-source
+    if: github.base_ref == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require same-repository dev branch
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          test "$HEAD_REF" = dev
+          test "$HEAD_REPO" = "$REPO"
+  script-docs:
+    name: script-docs
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Install validator dependency
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y busybox
+          python3 -m venv .venv
+          .venv/bin/pip install PyYAML==6.0.2
+      - name: Validate documentation and syntax
+        run: |
+          .venv/bin/python .github/tools/validate.py
+          .venv/bin/python -m unittest discover -s .github/tools -p 'test_*.py'
+          .venv/bin/python .github/tools/generate_matrix.py > /dev/null

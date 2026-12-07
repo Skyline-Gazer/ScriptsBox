@@ -93,7 +93,7 @@ detect_network() {
     fi
 }
 probe_tls_family() {
-    tls_output=$(timeout 8 openssl s_client "-$2" -connect "$1:443" -servername "$1" \
+    tls_output=$(timeout -k 3 8 openssl s_client "-$2" -connect "$1:443" -servername "$1" \
         -verify_hostname "$1" -verify_return_error -tls1_3 -alpn h2 </dev/null 2>&1) || return 1
     printf '%s\n' "$tls_output" | grep -q 'ALPN protocol: h2' &&
         printf '%s\n' "$tls_output" | grep -q 'Verify return code: 0 (ok)'
@@ -390,7 +390,7 @@ do_self_update() (
     trap 'exit 130' INT
     trap 'exit 143' TERM
     curl -fL --connect-timeout 10 --max-time 60 \
-        https://raw.githubusercontent.com/Skyline-Gazer/NATVPS_Init/main/init.sh -o "$temp"
+        https://raw.githubusercontent.com/Skyline-Gazer/ScriptsBox/main/scripts/networking/natvps-init/init.sh -o "$temp"
     sh -n "$temp"
     grep -q '^# NATVPS_Init:' "$temp" || die "Unexpected downloaded file."
     if cmp -s "$temp" "$destination"; then echo 'Script is already up to date.'; exit 0; fi

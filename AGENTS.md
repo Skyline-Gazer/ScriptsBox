@@ -1,0 +1,60 @@
+# Agent instructions
+
+ScriptsBox is a personal collection of independent scripts and their documentation. Do not introduce a shared runtime framework, MCP service, or orchestration layer.
+
+## Development
+
+- Develop on `dev` or short-lived branches created from `dev`.
+- All changes to `main` go through a pull request. Never push directly to `main`.
+- Prefer simple, maintainable implementations and standard terminology. Avoid unnecessary abstractions, frameworks, and dependencies.
+- Keep scripts independently usable where practical.
+
+## Script documentation
+
+Each script must have a matching Markdown document in the same directory covering:
+
+- Purpose.
+- Supported environments.
+- Dependencies.
+- Parameters.
+- Interactive and non-interactive usage where applicable.
+- Expected effects and safety considerations.
+- Verified operating system versions and architectures.
+- Actual test evidence and known limitations.
+
+Keep the existing YAML front matter and machine-readable compatibility metadata contract. Do not claim compatibility without evidence; mark unknowns as `unverified`.
+
+## Testing
+
+- Use TDD where appropriate for new functionality and regression fixes.
+- GitHub Actions is the authoritative environment for compatibility acceptance.
+- Every declared environment compatibility claim must have applicable cloud CI evidence.
+- Distinguish container, VM, and bare-metal claims. Container testing is not proof of VM or bare-metal compatibility.
+- Preserve the Docker, QEMU, and hosted-runner testing capabilities.
+- Never substitute a locally configured environment for required cloud E2E acceptance.
+- Do not repeat unaffected expensive E2E jobs unnecessarily during development, but required final CI checks must pass.
+
+## Automated code review
+
+CodeRabbit, Sourcery, and Devin are advisory review tools. For every actionable finding:
+
+- Evaluate whether the finding is technically valid.
+- Fix confirmed correctness, security, and compatibility defects.
+- Adopt maintainability suggestions when their benefits justify the change.
+- Explain false positives or intentionally rejected suggestions concisely.
+- Resolve completed review threads when appropriate.
+
+Formal approval from every review bot is not required. Review-bot rate limits, service outages, `SKIPPED` status, lack of formal bot approval, historical resolved findings, and non-actionable nitpicks must not block merging. Known material correctness, security, or compatibility defects must not be ignored.
+
+`allow_author_approval: false` remains if automatic approval configuration remains present, but automatic approval is not a merge dependency.
+
+## Merge criteria
+
+A pull request may merge when:
+
+1. Required GitHub Actions checks pass on the current candidate.
+2. Script documentation and compatibility claims are accurate.
+3. No known material correctness, security, or compatibility defects remain.
+4. Changes remain within the intended scope.
+
+No separate Owner approval, independent agent QA, formal review-bot approval, Review Closure Gate, SPEC Freeze, or PLAN Freeze is required for routine script changes.
