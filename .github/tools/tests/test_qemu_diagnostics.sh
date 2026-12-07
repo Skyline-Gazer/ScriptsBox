@@ -48,6 +48,8 @@ assert_not_contains "valid-success token" "$out" "SCRIPTSBOX_TOKEN"
 assert_not_contains "valid-success invalid OS" "$out" "../../etc/passwd"
 assert_not_contains "valid-success invalid stage" "$out" "SCRIPTSBOX_STAGE=SECRET"
 assert_not_contains "valid-success invalid curl" "$out" "SCRIPTSBOX_CURL_EXIT=999"
+assert_not_contains "valid-success invalid proxy" "$out" "SCRIPTSBOX_PUBLIC_PROXY=SECRET"
+assert_not_contains "valid-success invalid xray version" "$out" "SCRIPTSBOX_XRAY_BEFORE=26.7.11-extra"
 assert_contains "valid-success valid stage" "$out" "SCRIPTSBOX_STAGE=test"
 assert_contains "valid-success result" "$out" "SCRIPTSBOX_TEST_RESULT=PASS"
 

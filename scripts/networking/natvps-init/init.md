@@ -43,9 +43,14 @@ testing:
       entrypoint: tests/test_init.sh
       timeout_seconds: 900
 validation:
-  status: unverified
-  tested_versions: []
-  evidence: []
+  status: e2e
+  tested_versions:
+    - "Alpine 3.22.6 amd64"
+    - "Alpine 3.22.6 arm64"
+    - "Alpine 3.23.6 amd64"
+    - "Alpine 3.23.6 arm64"
+  evidence:
+    - "GitHub Actions Compatibility run 47733535033: all four Alpine QEMU rows passed (tested merge 5d356d3e99888e510f84e2856178a3c44573ff0f)"
 ---
 
 # NATVPS_Init

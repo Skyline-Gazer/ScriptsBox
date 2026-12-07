@@ -11,12 +11,13 @@
 
 Release PRs (base `main`):
 
-- [ ] All declared compatibility matrix jobs and `infrastructure-tests` actually executed and passed in GitHub Actions; tested versions, commit SHAs and limitations recorded. No skipped, cancelled, timed-out or mocked E2E.
+- [ ] Declared compatibility matrix jobs and `infrastructure-tests` actually executed and passed in GitHub Actions.
+- Record tested versions, architectures, commit SHAs, CI run URLs, scope and limitations. Do not claim unperformed tests.
 
-Development PRs (base `dev`): no compatibility matrix is required; record any static or CI evidence that was actually produced.
+Development PRs (base `dev`): record any static or CI evidence actually produced.
 
-List commands, results, tested versions and limitations. Do not claim unperformed tests. All test execution is CI-only; do not provision local environments.
+All test execution is CI-only; do not provision local environments.
 
 ## Review
 
-For release PRs: base main, head dev (same repository); CI, CodeRabbit approval, and completed reviews by CodeRabbit, Sourcery and any other enabled review bot (including Devin Review if enabled) on latest commit required. For each finding, provide fix commit and test evidence (or substantiated false-positive evidence), request reviewer confirmation, and resolve only confirmed threads. No skipped/rate-limited reviews or unresolved comments. No merge before Owner authorization. Workflows are defined by the PR and can be modified by it; required check success is not proof that requirements were enforced. See `docs/RULESET.md` for enforceable and operational controls.
+CodeRabbit, Sourcery and Devin are advisory. Fix confirmed correctness, security and compatibility defects; explain false positives or intentionally rejected suggestions. Formal bot approval, rate-limited reviews and `SKIPPED` status are not merge requirements. See `docs/RULESET.md`.

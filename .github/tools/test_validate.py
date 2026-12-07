@@ -32,11 +32,18 @@ class ValidatorTests(unittest.TestCase):
             validate.syntax(self.file(d, "extglob", "#!/usr/bin/env -S bash -O extglob\ncase x in +([a-z])) :;; esac\n"))
             validate.syntax(self.file(d, "extglob-after-option", "#!/usr/bin/env -S bash -e -O extglob\ncase x in +([a-z])) :;; esac\n"))
             validate.syntax(self.file(d, "env-option", "#!/usr/bin/env -S -u FOO bash\n: \n"))
+            validate.syntax(self.file(d, "env-unset", "#!/usr/bin/env -u FOO bash\n: \n"))
             validate.syntax(self.file(d, "env-attached", "#!/usr/bin/env -S -uFOO bash\n: \n"))
             validate.syntax(self.file(d, "env-terminator", "#!/usr/bin/env -S -- bash\n: \n"))
             validate.syntax(self.file(d, "env-terminator-assignment", "#!/usr/bin/env -S -- LC_ALL=C bash\n: \n"))
-            with self.assertRaises(ValueError):
-                validate.syntax(self.file(d, "env-unsupported", "#!/usr/bin/env -S -Z bash\n: \n"))
+            for name, text in [
+                ("env-unsupported", "#!/usr/bin/env -S -Z bash\n: \n"),
+                ("env-extra-without-S", "#!/usr/bin/env bash -e\n: \n"),
+                ("env-null", "#!/usr/bin/env -S -0 bash\n: \n"),
+                ("env-empty", "#!/usr/bin/env -S\n: \n"),
+            ]:
+                with self.subTest(name=name), self.assertRaises(ValueError):
+                    validate.syntax(self.file(d, name, text))
             self.assertFalse(validate.orphan_document(self.file(d, "README.md", "---\n\n# Notes\n")))
 
     def test_untracked_document(self):
