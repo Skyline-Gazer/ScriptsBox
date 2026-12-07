@@ -100,7 +100,9 @@ def interpreter(p):
             name = Path(words[0]).name
             if name == "env":
                 args = words[1:]
+                split_string = False
                 if args and args[0] == "-S":
+                    split_string = True
                     args = args[1:]
                 while args:
                     if args[0] == "--":
@@ -117,13 +119,17 @@ def interpreter(p):
                     if args[0].startswith("-u") and len(args[0]) > 2:
                         args = args[1:]
                         continue
+                    if args[0] in {"-0", "--null"}:
+                        return "unsupported"
                     if args[0].startswith("--unset=") or args[0] in {
-                        "-i", "--ignore-environment", "-0", "--null", "-v", "--debug"
+                        "-i", "--ignore-environment", "-v", "--debug"
                     }:
                         args = args[1:]
                         continue
                     break
                 if args and args[0].startswith("-"):
+                    return "unsupported"
+                if not args or (not split_string and len(args) > 1):
                     return "unsupported"
                 words = args
                 name = Path(args[0]).name if args else ""

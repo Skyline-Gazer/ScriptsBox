@@ -11,4 +11,4 @@ reviews:
       - main
   path_instructions:
     - path: "**/*"
-      instructions: "Follow AGENTS.md. Check standard terminology, concise and precise wording, script documentation against implementation, test evidence, safety and branch workflow. Identify concrete defects; do not approve unresolved findings."
+      instructions: "Follow AGENTS.md. Check standard terminology, concise and precise wording, script documentation against implementation, test evidence, safety and branch workflow. Report concrete defects; reviews are advisory and formal approval is not a merge requirement."

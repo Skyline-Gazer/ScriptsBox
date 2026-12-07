@@ -2,7 +2,7 @@
 
 | Script | Purpose | Platform | Documentation | Validation |
 | --- | --- | --- | --- | --- |
-| [init.sh](../scripts/networking/natvps-init/init.sh) | NAT VPS 初始化和维护 | Alpine / OpenRC | [init.md](../scripts/networking/natvps-init/init.md) | unverified (runtime) |
+| [init.sh](../scripts/networking/natvps-init/init.sh) | NAT VPS 初始化和维护 | Alpine / OpenRC | [init.md](../scripts/networking/natvps-init/init.md) | e2e (4 QEMU rows) |
 
 仓库维护工具：[validate.py](../.github/tools/validate.py) · [validate.md](../.github/tools/validate.md)。
 
