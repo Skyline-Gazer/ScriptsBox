@@ -4,6 +4,8 @@ ScriptsBox is a personal collection of independent scripts and their documentati
 
 ## Development
 
+Routine delivery workflow: implement scripts and their companion documentation on `dev` (or a short-lived branch based on `dev`), integrate changes into `dev`, open a pull request to `main`, run the required GitHub Actions checks and advisory automated reviews, address material findings, and merge when the criteria below are met. Advisory review availability or formal bot approval is not a merge prerequisite.
+
 - Develop on `dev` or short-lived branches created from `dev`.
 - All changes to `main` go through a pull request. Never push directly to `main`.
 - Prefer simple, maintainable implementations and standard terminology. Avoid unnecessary abstractions, frameworks, and dependencies.
@@ -32,7 +34,7 @@ Keep the existing YAML front matter and machine-readable compatibility metadata 
 - Distinguish container, VM, and bare-metal claims. Container testing is not proof of VM or bare-metal compatibility.
 - Preserve the Docker, QEMU, and hosted-runner testing capabilities.
 - Never substitute a locally configured environment for required cloud E2E acceptance.
-- Do not repeat unaffected expensive E2E jobs unnecessarily during development, but required final CI checks must pass.
+- Required compatibility CI selects all declared rows for affected independent script directories; allowlisted repository prose needs no runtime E2E. CI/shared/unknown changes, manual and scheduled runs require full compatibility and infrastructure tests. Never treat unselected rows as newly verified or suppress a required failing row.
 
 ## Automated code review
 
@@ -43,6 +45,7 @@ CodeRabbit, Sourcery, and Devin are advisory review tools. For every actionable 
 - Adopt maintainability suggestions when their benefits justify the change.
 - Explain false positives or intentionally rejected suggestions concisely.
 - Resolve completed review threads when appropriate.
+- Authorized maintainers may dismiss an obsolete automated review after verifying that its substantive findings have been addressed. Include a concise dismissal reason; never dismiss a review to conceal unresolved material defects.
 
 Formal approval from every review bot is not required. Review-bot rate limits, service outages, `SKIPPED` status, lack of formal bot approval, historical resolved findings, and non-actionable nitpicks must not block merging. Known material correctness, security, or compatibility defects must not be ignored.
 

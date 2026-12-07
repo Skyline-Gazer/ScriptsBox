@@ -2,8 +2,10 @@
 """Generate a bounded compatibility matrix from tracked script documentation."""
 import itertools
 import json
+import os
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 import yaml
@@ -85,7 +87,7 @@ def expand(script, metadata, tracked):
     return result
 
 
-def main():
+def matrix_rows():
     raw = subprocess.check_output(["git", "-C", str(ROOT), "ls-files", "-z"])
     tracked = set(raw.decode("utf-8").split("\0")) - {""}
     rows = []
@@ -107,8 +109,89 @@ def main():
         raise ValueError("empty compatibility matrix")
     for i, row in enumerate(rows):
         row["id"] = i + 1
-    print(json.dumps({"include": rows}, separators=(",", ":")))
+    return rows
+
+
+# Only explicitly reviewed repository-level prose can omit runtime checks.
+DOCS_ONLY = frozenset({
+    "README.md", "AGENTS.md", "CONTRIBUTING.md",
+    "docs/INDEX.md", "docs/RULESET.md", "docs/CONVENTIONS.md",
+})
+
+
+def select_rows(rows, changed):
+    """Conservative impact selection; independent scripts share their directory scope."""
+    if not rows:
+        raise ValueError("empty compatibility matrix")
+    if not changed:
+        return "full", rows
+    scopes = {Path(row["script"]).parent.as_posix() for row in rows}
+    affected = set()
+    for name in changed:
+        if name in DOCS_ONLY:
+            continue
+        matches = {scope for scope in scopes if name.startswith(scope + "/")}
+        if not matches:
+            # Includes shared CI, unknown paths and removed/renamed script directories.
+            return "full", rows
+        affected.update(matches)
+    if not affected:
+        return "docs", []
+    selected = [
+        row for row in rows
+        if any(row["script"].startswith(scope + "/") for scope in affected)
+    ]
+    if not selected:
+        raise ValueError("nonempty script impact produced an empty matrix")
+    return "scoped", selected
+
+
+def pr_changes(base, head, merge):
+    """Diff the exact tested merge tree against its verified base; include both rename sides."""
+    for sha in (base, head, merge):
+        if not re.fullmatch(r"[0-9a-f]{40}", sha):
+            raise ValueError("invalid PR commit SHA")
+    git = ["git", "-C", str(ROOT)]
+    parents = subprocess.check_output(git + ["rev-list", "--parents", "-n", "1", "HEAD"]).decode("ascii").split()
+    if parents != [merge, base, head]:
+        raise ValueError("checked-out merge does not match PR base/head")
+    raw = subprocess.check_output(git + ["diff", "--no-renames", "--name-only", "-z", base, merge, "--"])
+    return [path for path in raw.decode("utf-8").split("\0") if path]
+
+
+def plan():
+    rows = matrix_rows()  # Always validate the entire declared matrix before selection.
+    event = os.environ["GITHUB_EVENT_NAME"]
+    if event == "pull_request":
+        changed = pr_changes(os.environ["PR_BASE"], os.environ["PR_HEAD"], os.environ["GITHUB_SHA"])
+        mode, selected = select_rows(rows, changed)
+    elif event in {"workflow_dispatch", "schedule"}:
+        mode, selected = "full", rows
+    else:
+        raise ValueError("unsupported planning event")
+    with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+        print("mode=" + mode, file=output)
+        print("count=" + str(len(selected)), file=output)
+        print("total=" + str(len(rows)), file=output)
+        print("matrix=" + json.dumps({"include": selected}, separators=(",", ":")), file=output)
+    with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+        print(f"Compatibility plan: {mode}; selected {len(selected)} of {len(rows)} declared rows.", file=summary)
+        if mode == "docs":
+            print("No product E2E required for the allowlisted repository prose changes. No new runtime evidence is claimed.", file=summary)
+        else:
+            for script in sorted({row["script"] for row in selected}):
+                print(f"- {script}", file=summary)
+
+
+def main():
+    print(json.dumps({"include": matrix_rows()}, separators=(",", ":")))
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["--plan"]:
+        plan()
+    elif not sys.argv[1:]:
+        main()
+    else:
+        raise SystemExit("usage: generate_matrix.py [--plan]")
+

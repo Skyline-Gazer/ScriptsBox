@@ -12,7 +12,7 @@ Tests, compatibility, regression, and functional validation run only on GitHub-h
 
 Valid evidence comes from GitHub Actions and records the run/job URL, workflow attempt, PR head SHA, base SHA, tested merge SHA, OS version, CPU architecture, provider, entrypoint, and result. Distinguish head, base, and synthetic merge commits.
 
-Failed, cancelled, timed-out, skipped, or queued jobs are not PASS. Do not alter assertions, remove matrix entries, use `continue-on-error`, or hard-code exit status to manufacture success.
+Failed, cancelled, timed-out, skipped, or queued required jobs are not PASS. The compatibility planner validates the full inventory, runs all rows for affected script directories, and selects no runtime rows only for explicitly allowlisted repository prose. Shared CI/unknown changes and manual or weekly scheduled runs require the complete matrix and infrastructure tests. The always-running aggregate gate accepts a skipped runtime job only when the successful plan excludes that job; no new runtime evidence is claimed for unselected rows. Do not alter assertions, remove matrix entries, use `continue-on-error`, or hard-code exit status to manufacture success.
 
 ## Review and merge
 
