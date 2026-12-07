@@ -4,6 +4,8 @@ ScriptsBox is a personal collection of independent scripts and their documentati
 
 ## Development
 
+Routine delivery workflow: implement scripts and their companion documentation on `dev` (or a short-lived branch based on `dev`), integrate changes into `dev`, open a pull request to `main`, run the required GitHub Actions checks and advisory automated reviews, address material findings, and merge when the criteria below are met. Advisory review availability or formal bot approval is not a merge prerequisite.
+
 - Develop on `dev` or short-lived branches created from `dev`.
 - All changes to `main` go through a pull request. Never push directly to `main`.
 - Prefer simple, maintainable implementations and standard terminology. Avoid unnecessary abstractions, frameworks, and dependencies.
