@@ -31,6 +31,8 @@ These three checks cover documentation and syntax validation, release-source val
 
 CodeRabbit, Sourcery, and Devin are advisory. Evaluate and fix confirmed correctness, security, and compatibility defects; explain false positives; resolve completed threads when appropriate.
 
+Authorized maintainers may dismiss an obsolete automated review after verifying that its substantive findings have been addressed. Record a concise dismissal reason and never dismiss a review to conceal unresolved material defects.
+
 The following do not block merging: review-bot rate limits, service outages, `SKIPPED` status, lack of formal bot approval, historical resolved findings, and non-actionable nitpicks. Known material defects do not become acceptable because a bot is unavailable.
 
 `allow_author_approval: false` remains while automatic approval configuration is present. Automatic approval is not a merge dependency.

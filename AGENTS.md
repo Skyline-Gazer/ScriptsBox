@@ -43,6 +43,7 @@ CodeRabbit, Sourcery, and Devin are advisory review tools. For every actionable 
 - Adopt maintainability suggestions when their benefits justify the change.
 - Explain false positives or intentionally rejected suggestions concisely.
 - Resolve completed review threads when appropriate.
+- Authorized maintainers may dismiss an obsolete automated review after verifying that its substantive findings have been addressed. Include a concise dismissal reason; never dismiss a review to conceal unresolved material defects.
 
 Formal approval from every review bot is not required. Review-bot rate limits, service outages, `SKIPPED` status, lack of formal bot approval, historical resolved findings, and non-actionable nitpicks must not block merging. Known material correctness, security, or compatibility defects must not be ignored.
 
