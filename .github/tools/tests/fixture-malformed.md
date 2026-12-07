@@ -10,9 +10,13 @@ interaction: none
 non_interactive: true
 silent: false
 dependencies:
-  - {name: POSIX shell, version: "unverified", required_for: "declaration only"}
-privileges: "Normal user"
-side_effects: ["None; the compatibility runner rejects the missing shebang before execution"]
+  - {name: Bash, version: "unverified", required_for: "suite execution"}
+  - {name: Docker, version: "unverified", required_for: "container provider cases in the suite"}
+  - {name: "QEMU, cloud-image-utils and curl", version: "unverified", required_for: "VM provider cases in the suite"}
+  - {name: sudo, version: "unverified", required_for: "QEMU package installation in the suite"}
+  - {name: Git, version: "unverified", required_for: "repository archive"}
+privileges: "CI runner user with passwordless sudo; the suite runs Docker and QEMU"
+side_effects: ["The suite installs QEMU packages on the disposable runner", "The suite runs and removes Docker containers", "The suite boots disposable QEMU VMs and downloads Alpine images", "This individual malformed-shebang case is rejected before fixture execution"]
 validation:
   status: unverified
   tested_versions: []
@@ -21,4 +25,6 @@ validation:
 
 # Malformed entrypoint fixture
 
-CI-only fixture used by `.github/tools/test_providers.sh` on the GitHub-hosted Ubuntu runner. The test invokes `.github/tools/run_compatibility.sh` with `TEST=.github/tools/tests/fixture-malformed.sh` and `PROVIDER=github-hosted`. The file has no shebang, so a correct runner exits 2 before execution. Expected CI evidence: `INFRA_CASE: malformed-entrypoint exit=2` and `INFRA_PASS: malformed-entrypoint exit 2`.
+Documented invocation: `.github/tools/test_providers.sh` runs the complete provider regression suite on the GitHub-hosted Ubuntu 24.04 runner. See [`test_providers.md`](../test_providers.md) for shared CI prerequisites, suite-level privileges and side effects. The suite as a whole installs QEMU packages with `sudo`, runs and removes Docker containers, boots disposable QEMU VMs, and downloads Alpine images; this missing-shebang case itself is a hosted-only check that is rejected before fixture execution.
+
+The suite invokes `.github/tools/run_compatibility.sh` with `TEST=.github/tools/tests/fixture-malformed.sh` and `PROVIDER=github-hosted`. The file has no shebang, so the case verifies rejection with exit 2 before fixture execution. Expected CI evidence: `INFRA_CASE: malformed-entrypoint exit=2` and `INFRA_PASS: malformed-entrypoint exit 2`.
