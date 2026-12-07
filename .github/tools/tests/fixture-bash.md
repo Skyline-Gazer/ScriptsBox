@@ -1,18 +1,22 @@
 ---
 schema_version: 1
 script: fixture-bash.sh
-summary: "Non-POSIX fixture used to verify entrypoint rejection"
+summary: "Non-POSIX fixture used to verify entrypoint rejection in CI"
 language: shell
 platforms: ["GitHub Actions infrastructure tests"]
-entrypoint: "bash fixture-bash.sh"
+entrypoint: ".github/tools/test_providers.sh"
 arguments: []
 interaction: none
 non_interactive: true
 silent: false
 dependencies:
-  - {name: Bash, version: "unverified", required_for: "shebang declaration only"}
-privileges: "Normal user"
-side_effects: ["None; the runner rejects the shebang before execution"]
+  - {name: Bash, version: "unverified", required_for: "suite execution"}
+  - {name: Docker, version: "unverified", required_for: "container provider cases in the suite"}
+  - {name: "QEMU, cloud-image-utils and curl", version: "unverified", required_for: "VM provider cases in the suite"}
+  - {name: sudo, version: "unverified", required_for: "QEMU package installation in the suite"}
+  - {name: Git, version: "unverified", required_for: "repository archive"}
+privileges: "CI runner user with passwordless sudo; the suite runs Docker and QEMU"
+side_effects: ["The suite installs QEMU packages on the disposable runner", "The suite runs and removes Docker containers", "The suite boots disposable QEMU VMs and downloads Alpine images", "This individual Bash-shebang case is rejected before fixture execution"]
 validation:
   status: unverified
   tested_versions: []
@@ -21,4 +25,6 @@ validation:
 
 # Non-POSIX entrypoint fixture
 
-Infrastructure-only fixture. `run_compatibility.sh` must reject this file with exit 2 because its first line is `#!/bin/bash`, while compatibility test entrypoints are executed with POSIX `sh`. The body is never executed.
+Documented invocation: `.github/tools/test_providers.sh` runs the complete provider regression suite on the GitHub-hosted Ubuntu 24.04 runner. See [`test_providers.md`](../test_providers.md) for shared CI prerequisites, suite-level privileges and side effects. The suite as a whole installs QEMU packages with `sudo`, runs and removes Docker containers, boots disposable QEMU VMs, and downloads Alpine images; this Bash-shebang case itself is a hosted-only check that is rejected before fixture execution.
+
+The suite invokes `.github/tools/run_compatibility.sh` with `TEST=.github/tools/tests/fixture-bash.sh` and `PROVIDER=github-hosted`. The runner must reject the `#!/bin/bash` header with exit 2 before executing the body. Expected CI evidence: `INFRA_CASE: non-posix-entrypoint exit=2` and `INFRA_PASS: non-posix-entrypoint exit 2`.
