@@ -3,6 +3,8 @@ on:
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened, edited]
+  schedule:
+    - cron: '17 2 * * 1'
   workflow_dispatch:
     inputs:
       force_failure:
@@ -20,23 +22,31 @@ jobs:
     timeout-minutes: 10
     outputs:
       matrix: ${{ steps.matrix.outputs.matrix }}
+      mode: ${{ steps.matrix.outputs.mode }}
+      count: ${{ steps.matrix.outputs.count }}
+      total: ${{ steps.matrix.outputs.total }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Generate matrix
         id: matrix
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          FORCE_FAILURE: ${{ inputs.force_failure }}
         run: |
           python3 -m venv .venv
           .venv/bin/pip install PyYAML==6.0.2
-          matrix=$(.venv/bin/python .github/tools/generate_matrix.py)
-          printf 'matrix=%s\n' "$matrix" >> "$GITHUB_OUTPUT"
-          if [ "${{ github.event.inputs.force_failure }}" = "true" ]; then
+          .venv/bin/python .github/tools/generate_matrix.py --plan
+          if [ "$FORCE_FAILURE" = "true" ]; then
             echo "Forced failure: verifying that compatibility-tests rejects a failed plan" >&2
             exit 1
           fi
   execute:
     needs: plan
+    if: needs.plan.outputs.mode == 'full' || needs.plan.outputs.mode == 'scoped'
     strategy:
       fail-fast: false
       max-parallel: 4
@@ -73,6 +83,8 @@ jobs:
           retention-days: 30
   infrastructure:
     name: infrastructure-tests
+    needs: plan
+    if: needs.plan.outputs.mode == 'full'
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -97,12 +109,36 @@ jobs:
     needs: [plan, execute, infrastructure]
     runs-on: ubuntu-24.04
     steps:
-      - name: Require all matrix jobs
+      - name: Require successful planned jobs
         env:
+          MODE: ${{ needs.plan.outputs.mode }}
+          COUNT: ${{ needs.plan.outputs.count }}
+          TOTAL: ${{ needs.plan.outputs.total }}
           PLAN: ${{ needs.plan.result }}
           EXECUTE: ${{ needs.execute.result }}
           INFRASTRUCTURE: ${{ needs.infrastructure.result }}
         run: |
+          set -eu
           test "$PLAN" = success
-          test "$EXECUTE" = success
-          test "$INFRASTRUCTURE" = success
+          [[ "$COUNT" =~ ^(0|[1-9][0-9]{0,2})$ && "$TOTAL" =~ ^[1-9][0-9]{0,2}$ ]]
+          test "$TOTAL" -le 256
+          test "$COUNT" -le "$TOTAL"
+          case "$MODE" in
+            docs)
+              test "$COUNT" -eq 0
+              test "$EXECUTE" = skipped
+              test "$INFRASTRUCTURE" = skipped
+              ;;
+            scoped)
+              test "$COUNT" -gt 0
+              test "$EXECUTE" = success
+              test "$INFRASTRUCTURE" = skipped
+              ;;
+            full)
+              test "$COUNT" -eq "$TOTAL"
+              test "$EXECUTE" = success
+              test "$INFRASTRUCTURE" = success
+              ;;
+            *) exit 1 ;;
+          esac
+          printf 'PASS: %s scope, %s/%s declared rows selected (no new E2E evidence for unselected rows).\n' "$MODE" "$COUNT" "$TOTAL" >> "$GITHUB_STEP_SUMMARY"

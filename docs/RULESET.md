@@ -19,7 +19,7 @@ This file records the active GitHub settings and the merge policy. Readback: 202
   - `release-source` — GitHub Actions, integration 15368
   - `compatibility-tests` — GitHub Actions, integration 15368
 
-These three checks cover documentation and syntax validation, release-source validation, the declared compatibility matrix, infrastructure tests, and fail-closed aggregation. No separate bot-approval check is required.
+These three checks cover documentation and syntax validation, release-source validation, change-aware compatibility planning and execution, infrastructure tests when required, and fail-closed aggregation. No separate bot-approval check is required.
 
 ## protect-dev (ID 28760856)
 
@@ -30,6 +30,8 @@ These three checks cover documentation and syntax validation, release-source val
 ## Review tools
 
 CodeRabbit, Sourcery, and Devin are advisory. Evaluate and fix confirmed correctness, security, and compatibility defects; explain false positives; resolve completed threads when appropriate.
+
+Authorized maintainers may dismiss an obsolete automated review after verifying that its substantive findings have been addressed. Record a concise dismissal reason and never dismiss a review to conceal unresolved material defects.
 
 The following do not block merging: review-bot rate limits, service outages, `SKIPPED` status, lack of formal bot approval, historical resolved findings, and non-actionable nitpicks. Known material defects do not become acceptable because a bot is unavailable.
 
@@ -50,7 +52,9 @@ No separate Owner approval, formal review-bot approval, Review Closure Gate, SPE
 
 `pull_request` workflows run the definition from the pull request, so required check success does not by itself prove that the intended matrix or tests ran. Workflow changes require normal code review. A `workflow_dispatch` run does not satisfy a pull-request required check.
 
-`edited` runs all jobs for release PRs so a metadata edit cannot publish a skipped required check. Concurrency keys include the event action and SHA.
+`edited` runs the same planning and required checks as other release PR events; title/metadata changes cannot select a reduced scope. Concurrency keys include the event action and SHA.
+
+The planner validates the entire declared matrix, verifies the tested merge SHA and its base/head parents, then compares the base and merge trees. Explicitly allowlisted repository-level prose changes need no product E2E; script-directory changes run every declared row in the affected directories. Shared/unknown paths (including CI/workflow changes), unmatched deletions, manual runs, and weekly scheduled runs require full compatibility and infrastructure tests. Invalid plans and any failure or unexpected skip in a required job fail the aggregate gate. Unselected rows are not new runtime evidence.
 
 ## Owner decisions
 
